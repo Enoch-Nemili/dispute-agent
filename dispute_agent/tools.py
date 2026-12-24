@@ -18,14 +18,22 @@ TOOLS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "list_transactions",
-            "description": "List the customer's recent transactions, newest first. Optionally filter by merchant name.",
+            "description": "List the customer's transactions, newest first. Optionally filter by merchant name.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "days": {"type": "integer", "description": "How many days back to look (default 60)."},
+                    "days": {"type": "integer", "description": "How many days back to look (default 180)."},
                     "merchant": {"type": "string", "description": "Part of the merchant name to filter on."},
                 },
             },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_cards",
+            "description": "List the customer's cards (last four digits and status).",
+            "parameters": {"type": "object", "properties": {}},
         },
     },
     {
@@ -133,7 +141,10 @@ class Executor:
         return result
 
     # ---- tool implementations ----------------------------------------------------
-    def _list_transactions(self, days: int = 60, merchant: str | None = None) -> dict[str, Any]:
+    def _list_cards(self) -> dict[str, Any]:
+        return {"cards": self.bank.list_cards(self.customer)}
+
+    def _list_transactions(self, days: int = 180, merchant: str | None = None) -> dict[str, Any]:
         rows = self.bank.list_transactions(self.customer, days, merchant)
         return {"transactions": rows, "count": len(rows), "today": self.bank.today.isoformat()}
 
