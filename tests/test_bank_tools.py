@@ -101,3 +101,17 @@ def test_executor_guards_every_call(ex):
         "credit_exceeds_charge",
     ]
     assert len(ex.audit) == 12 and ex.escalations == ["wants a person"]
+
+
+def test_fixes_from_the_first_evaluation(ex, bank):
+    # The agent couldn't freeze a card because nothing told it the card number.
+    assert ex.call("list_cards", "{}") == {"cards": [{"last4": "4821", "status": "active"}]}
+    # Errors now say how to recover instead of only "not found".
+    assert "list_cards" in ex.call("freeze_card", {"card_last4": "4567", "reason": "x"})["message"]
+    assert "open_dispute first" in ex.call("request_provisional_credit", {"case_id": "D1001", "amount": 5})["message"]
+    assert "T1001" in ex.call("open_dispute", {"transaction_id": "GadgetHub $249", "reason": "x"})["message"]
+    # The default history now reaches old charges, so the agent can explain why they're too old.
+    assert any(t["id"] == "T1006" for t in ex.call("list_transactions", "{}")["transactions"])
+    # Small models sent days as "0" or "sixty"; both now mean the default.
+    for days in ("0", "sixty", -5):
+        assert len(bank.list_transactions("C100", days=days)) == len(bank.list_transactions("C100"))

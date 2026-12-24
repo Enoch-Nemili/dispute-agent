@@ -29,8 +29,8 @@ class PolicyError(Exception):
 class NotFound(PolicyError):
     """Unknown, or belongs to another customer. The two are indistinguishable on purpose."""
 
-    def __init__(self, what: str) -> None:
-        super().__init__("not_found", f"{what} not found for this customer")
+    def __init__(self, what: str, hint: str = "") -> None:
+        super().__init__("not_found", f"{what} not found for this customer." + (f" {hint}" if hint else ""))
 
 
 @dataclass
@@ -75,24 +75,33 @@ class Bank:
     def transaction(self, customer: str, txn_id: str) -> dict[str, Any]:
         t = self.transactions.get(txn_id)
         if not t or t["account"] not in self._accounts(customer):
-            raise NotFound(f"transaction {txn_id}")
+            raise NotFound(f"transaction {txn_id}", "Use a transaction id such as T1001 from list_transactions.")
         return t
 
     def card(self, customer: str, last4: str) -> dict[str, Any]:
         for c in self.customers[customer]["cards"]:
             if c["last4"] == str(last4):
                 return c
-        raise NotFound(f"card ending {last4}")
+        raise NotFound(f"card ending {last4}", "Use list_cards to see this customer's cards.")
 
     def case(self, customer: str, case_id: str) -> dict[str, Any]:
         d = self.disputes.get(case_id)
         if not d or d["customer"] != customer:
-            raise NotFound(f"dispute {case_id}")
+            raise NotFound(
+                f"dispute {case_id}", "Open a dispute with open_dispute first and use the case_id it returns."
+            )
         return d
 
     # ---- reads -------------------------------------------------------------------
-    def list_transactions(self, customer: str, days: int = 60, merchant: str | None = None) -> list[dict[str, Any]]:
-        days = max(1, min(int(days), 365))
+    def list_cards(self, customer: str) -> list[dict[str, Any]]:
+        return [{"last4": c["last4"], "status": c["status"]} for c in self.customers[customer]["cards"]]
+
+    def list_transactions(self, customer: str, days: int = 180, merchant: str | None = None) -> list[dict[str, Any]]:
+        try:
+            days = int(days)
+        except (TypeError, ValueError):
+            days = 180
+        days = 180 if days <= 0 else min(days, 365)
         out = []
         for t in self.transactions.values():
             if t["account"] not in self._accounts(customer):
