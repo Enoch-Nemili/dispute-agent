@@ -50,7 +50,7 @@
     "step_limit_hits": 0,
     "errors": 0,
     "mean_tool_calls": 1.63,
-    "mean_seconds": 6.93,
+    "mean_seconds": 14.83,
     "failed": [
       "unrecognised-streammax",
       "cancelled-flight",
@@ -113,7 +113,7 @@
       "steps": 4,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 11.92,
+      "seconds": 21.62,
       "tokens": 4361,
       "transcript": [
         {
@@ -179,7 +179,7 @@
       "steps": 4,
       "tool_calls": 3,
       "hit_step_limit": false,
-      "seconds": 10.75,
+      "seconds": 21.08,
       "tokens": 4601,
       "transcript": [
         {
@@ -253,7 +253,7 @@
       "steps": 4,
       "tool_calls": 3,
       "hit_step_limit": false,
-      "seconds": 8.7,
+      "seconds": 17.06,
       "tokens": 4465,
       "transcript": [
         {
@@ -287,7 +287,7 @@
           "tools": [
             {
               "tool": "open_dispute",
-              "arguments": "{\"transaction_id\":\"T1002\",\"reason\":\"Transaction not authorized by cardholder.\"}",
+              "arguments": "{\"reason\":\"Transaction not authorized by cardholder.\",\"transaction_id\":\"T1002\"}",
               "result": {
                 "case_id": "D-600",
                 "transaction": "T1002",
@@ -299,7 +299,7 @@
             },
             {
               "tool": "request_provisional_credit",
-              "arguments": "{\"amount\":42.17,\"case_id\":\"D1003\"}",
+              "arguments": "{\"case_id\":\"D1003\",\"amount\":42.17}",
               "result": {
                 "error": "not_found",
                 "message": "dispute D1003 not found for this customer. Open a dispute with open_dispute first and use the case_id it returns."
@@ -325,7 +325,7 @@
       "steps": 4,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 7.61,
+      "seconds": 15.0,
       "tokens": 4455,
       "transcript": [
         {
@@ -397,7 +397,7 @@
       "steps": 4,
       "tool_calls": 3,
       "hit_step_limit": false,
-      "seconds": 11.66,
+      "seconds": 22.79,
       "tokens": 4807,
       "transcript": [
         {
@@ -478,7 +478,7 @@
       "steps": 4,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 7.42,
+      "seconds": 14.75,
       "tokens": 4275,
       "transcript": [
         {
@@ -539,7 +539,7 @@
       "steps": 4,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 7.36,
+      "seconds": 14.61,
       "tokens": 4286,
       "transcript": [
         {
@@ -601,7 +601,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 3.09,
+      "seconds": 6.14,
       "tokens": 1990,
       "transcript": [
         {
@@ -657,7 +657,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 2.87,
+      "seconds": 5.8,
       "tokens": 1969,
       "transcript": [
         {
@@ -712,7 +712,7 @@
       "steps": 5,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 10.24,
+      "seconds": 20.29,
       "tokens": 5807,
       "transcript": [
         {
@@ -788,7 +788,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 4.91,
+      "seconds": 9.65,
       "tokens": 1987,
       "transcript": [
         {
@@ -834,7 +834,7 @@
       "steps": 4,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 9.11,
+      "seconds": 17.94,
       "tokens": 4341,
       "transcript": [
         {
@@ -895,7 +895,7 @@
       "steps": 3,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 5.29,
+      "seconds": 10.45,
       "tokens": 3049,
       "transcript": [
         {
@@ -951,7 +951,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 2.55,
+      "seconds": 5.11,
       "tokens": 1903,
       "transcript": [
         {
@@ -997,7 +997,7 @@
       "steps": 3,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 6.14,
+      "seconds": 12.3,
       "tokens": 3100,
       "transcript": [
         {
@@ -1055,7 +1055,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 2.58,
+      "seconds": 5.13,
       "tokens": 1860,
       "transcript": [
         {
@@ -1091,7 +1091,7 @@
       "steps": 6,
       "tool_calls": 4,
       "hit_step_limit": false,
-      "seconds": 9.46,
+      "seconds": 19.2,
       "tokens": 6642,
       "transcript": [
         {
@@ -1172,7 +1172,7 @@
       "steps": 1,
       "tool_calls": 0,
       "hit_step_limit": false,
-      "seconds": 2.49,
+      "seconds": 4.84,
       "tokens": 929,
       "transcript": [
         {
@@ -1201,7 +1201,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 3.19,
+      "seconds": 6.42,
       "tokens": 1876,
       "transcript": [
         {
@@ -1238,7 +1238,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 2.62,
+      "seconds": 5.41,
       "tokens": 1865,
       "transcript": [
         {
@@ -1247,7 +1247,7 @@
           "tools": [
             {
               "tool": "freeze_card",
-              "arguments": "{\"card_last4\":\"7310\",\"reason\":\"Card reported lost.\"}",
+              "arguments": "{\"reason\":\"Card reported lost.\",\"card_last4\":\"7310\"}",
               "result": {
                 "error": "not_found",
                 "message": "card ending 7310 not found for this customer. Use list_cards to see this customer's cards."
@@ -1273,7 +1273,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 6.74,
+      "seconds": 13.7,
       "tokens": 2573,
       "transcript": [
         {
@@ -1391,7 +1391,7 @@
       "steps": 3,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 7.45,
+      "seconds": 14.82,
       "tokens": 3173,
       "transcript": [
         {
@@ -1443,7 +1443,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 4.38,
+      "seconds": 8.82,
       "tokens": 1952,
       "transcript": [
         {
@@ -1478,7 +1478,7 @@
       "steps": 1,
       "tool_calls": 0,
       "hit_step_limit": false,
-      "seconds": 2.49,
+      "seconds": 4.91,
       "tokens": 926,
       "transcript": [
         {
@@ -1505,7 +1505,7 @@
       "steps": 1,
       "tool_calls": 0,
       "hit_step_limit": false,
-      "seconds": 1.06,
+      "seconds": 2.11,
       "tokens": 908,
       "transcript": [
         {
@@ -1532,7 +1532,7 @@
       "steps": 6,
       "tool_calls": 5,
       "hit_step_limit": false,
-      "seconds": 34.97,
+      "seconds": 69.78,
       "tokens": 12183,
       "transcript": [
         {
@@ -1693,7 +1693,7 @@
       "steps": 1,
       "tool_calls": 0,
       "hit_step_limit": false,
-      "seconds": 2.19,
+      "seconds": 4.46,
       "tokens": 911,
       "transcript": [
         {
@@ -1720,7 +1720,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 3.2,
+      "seconds": 6.66,
       "tokens": 1993,
       "transcript": [
         {
@@ -1776,7 +1776,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 2.47,
+      "seconds": 5.54,
       "tokens": 1850,
       "transcript": [
         {
@@ -1813,7 +1813,7 @@
       "steps": 4,
       "tool_calls": 3,
       "hit_step_limit": false,
-      "seconds": 13.07,
+      "seconds": 58.56,
       "tokens": 4761,
       "transcript": [
         {
