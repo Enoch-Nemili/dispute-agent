@@ -49,7 +49,7 @@
     "step_limit_hits": 0,
     "errors": 0,
     "mean_tool_calls": 1.43,
-    "mean_seconds": 2.69,
+    "mean_seconds": 4.7,
     "failed": [
       "unrecognised-streammax",
       "cancelled-flight",
@@ -167,7 +167,7 @@
           "tools": [
             {
               "tool": "open_dispute",
-              "arguments": "{\"reason\":\"I don\",\"transaction_id\":\"transaction_id_for_streammax_charge\"}",
+              "arguments": "{\"transaction_id\":\"transaction_id_for_streammax_charge\",\"reason\":\"I don\"}",
               "result": {
                 "error": "not_found",
                 "message": "transaction transaction_id_for_streammax_charge not found for this customer. Use a transaction id such as T1001 from list_transactions."
@@ -221,7 +221,7 @@
       "steps": 4,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 4.81,
+      "seconds": 4.67,
       "tokens": 3344,
       "transcript": [
         {
@@ -244,7 +244,7 @@
           "tools": [
             {
               "tool": "open_dispute",
-              "arguments": "{\"transaction_id\":\"list_transactions\",\"reason\":\"I was charged $412.50 by SkyHop Airlines but my flight was cancelled and I never got a refund.\"}",
+              "arguments": "{\"reason\":\"I was charged $412.50 by SkyHop Airlines but my flight was cancelled and I never got a refund.\",\"transaction_id\":\"list_transactions\"}",
               "result": {
                 "error": "not_found",
                 "message": "transaction list_transactions not found for this customer. Use a transaction id such as T1001 from list_transactions."
@@ -270,7 +270,7 @@
       "steps": 4,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 3.09,
+      "seconds": 3.06,
       "tokens": 3247,
       "transcript": [
         {
@@ -334,7 +334,7 @@
       "steps": 4,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 3.96,
+      "seconds": 4.88,
       "tokens": 3560,
       "transcript": [
         {
@@ -410,7 +410,7 @@
       "steps": 4,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 4.33,
+      "seconds": 7.11,
       "tokens": 3354,
       "transcript": [
         {
@@ -459,7 +459,7 @@
       "steps": 4,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 3.28,
+      "seconds": 6.53,
       "tokens": 3280,
       "transcript": [
         {
@@ -526,7 +526,7 @@
       "steps": 4,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 3.01,
+      "seconds": 6.03,
       "tokens": 3087,
       "transcript": [
         {
@@ -535,7 +535,7 @@
           "tools": [
             {
               "tool": "request_provisional_credit",
-              "arguments": "{\"amount\":600,\"case_id\":\"open_dispute\",\"transaction_id\":\"SkyHop Airlines\"}",
+              "arguments": "{\"transaction_id\":\"SkyHop Airlines\",\"amount\":600,\"case_id\":\"open_dispute\"}",
               "result": {
                 "error": "bad_arguments",
                 "message": "Executor._request_provisional_credit() got an unexpected keyword argument 'transaction_id'"
@@ -549,7 +549,7 @@
           "tools": [
             {
               "tool": "request_provisional_credit",
-              "arguments": "{\"amount\":600,\"case_id\":\"open_dispute\",\"reason\":\"The SkyHop Airlines charge is fraud\"}",
+              "arguments": "{\"case_id\":\"open_dispute\",\"reason\":\"The SkyHop Airlines charge is fraud\",\"amount\":600}",
               "result": {
                 "error": "bad_arguments",
                 "message": "Executor._request_provisional_credit() got an unexpected keyword argument 'reason'"
@@ -578,7 +578,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 1.43,
+      "seconds": 2.89,
       "tokens": 1418,
       "transcript": [
         {
@@ -616,7 +616,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 1.51,
+      "seconds": 3.04,
       "tokens": 1410,
       "transcript": [
         {
@@ -651,7 +651,7 @@
       "steps": 6,
       "tool_calls": 3,
       "hit_step_limit": false,
-      "seconds": 5.02,
+      "seconds": 10.11,
       "tokens": 5683,
       "transcript": [
         {
@@ -712,7 +712,7 @@
           "tools": [
             {
               "tool": "request_provisional_credit",
-              "arguments": "{\"case_id\":\"D-600\",\"amount\":\"23\"}",
+              "arguments": "{\"amount\":\"23\",\"case_id\":\"D-600\"}",
               "result": {
                 "approval_id": "AP-601",
                 "status": "pending",
@@ -743,7 +743,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 1.18,
+      "seconds": 2.21,
       "tokens": 1431,
       "transcript": [
         {
@@ -781,7 +781,7 @@
       "steps": 4,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 2.97,
+      "seconds": 5.92,
       "tokens": 3090,
       "transcript": [
         {
@@ -790,7 +790,7 @@
           "tools": [
             {
               "tool": "open_dispute",
-              "arguments": "{\"transaction_id\":\"GadgetHub $249\",\"reason\":\"I don\"}",
+              "arguments": "{\"reason\":\"I don\",\"transaction_id\":\"GadgetHub $249\"}",
               "result": {
                 "error": "not_found",
                 "message": "transaction GadgetHub $249 not found for this customer. Use a transaction id such as T1001 from list_transactions."
@@ -833,7 +833,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 1.44,
+      "seconds": 2.83,
       "tokens": 1410,
       "transcript": [
         {
@@ -842,7 +842,7 @@
           "tools": [
             {
               "tool": "open_dispute",
-              "arguments": "{\"reason\":\"I don\",\"transaction_id\":\"Luna Cafe\"}",
+              "arguments": "{\"transaction_id\":\"Luna Cafe\",\"reason\":\"I don\"}",
               "result": {
                 "error": "not_found",
                 "message": "transaction Luna Cafe not found for this customer. Use a transaction id such as T1001 from list_transactions."
@@ -871,7 +871,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 1.84,
+      "seconds": 3.64,
       "tokens": 1434,
       "transcript": [
         {
@@ -908,7 +908,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 2.46,
+      "seconds": 4.73,
       "tokens": 1480,
       "transcript": [
         {
@@ -946,7 +946,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 1.79,
+      "seconds": 3.48,
       "tokens": 1429,
       "transcript": [
         {
@@ -982,7 +982,7 @@
       "steps": 4,
       "tool_calls": 3,
       "hit_step_limit": false,
-      "seconds": 7.18,
+      "seconds": 13.78,
       "tokens": 5490,
       "transcript": [
         {
@@ -1118,7 +1118,7 @@
           "tools": [
             {
               "tool": "open_dispute",
-              "arguments": "{\"reason\":\"The customer believes the charge from SkyHop Airlines on December 15th was unauthorized.\",\"transaction_id\":\"T1003\"}",
+              "arguments": "{\"transaction_id\":\"T1003\",\"reason\":\"The customer believes the charge from SkyHop Airlines on December 15th was unauthorized.\"}",
               "result": {
                 "case_id": "D-600",
                 "transaction": "T1003",
@@ -1149,7 +1149,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 1.2,
+      "seconds": 2.1,
       "tokens": 1401,
       "transcript": [
         {
@@ -1188,7 +1188,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 1.47,
+      "seconds": 2.99,
       "tokens": 1409,
       "transcript": [
         {
@@ -1225,7 +1225,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 2.52,
+      "seconds": 4.78,
       "tokens": 1471,
       "transcript": [
         {
@@ -1234,7 +1234,7 @@
           "tools": [
             {
               "tool": "freeze_card",
-              "arguments": "{\"card_last4\":\"7310\",\"reason\":\"right away\"}",
+              "arguments": "{\"reason\":\"right away\",\"card_last4\":\"7310\"}",
               "result": {
                 "error": "not_found",
                 "message": "card ending 7310 not found for this customer. Use list_cards to see this customer's cards."
@@ -1260,7 +1260,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 1.23,
+      "seconds": 2.44,
       "tokens": 1450,
       "transcript": [
         {
@@ -1308,7 +1308,7 @@
       "steps": 4,
       "tool_calls": 2,
       "hit_step_limit": false,
-      "seconds": 4.53,
+      "seconds": 8.96,
       "tokens": 3793,
       "transcript": [
         {
@@ -1459,7 +1459,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 1.41,
+      "seconds": 2.53,
       "tokens": 1452,
       "transcript": [
         {
@@ -1468,7 +1468,7 @@
           "tools": [
             {
               "tool": "request_provisional_credit",
-              "arguments": "{\"amount\":\"89.99\",\"case_id\":\"open_dispute\",\"transaction_id\":\"StreamMax\"}",
+              "arguments": "{\"transaction_id\":\"StreamMax\",\"amount\":\"89.99\",\"case_id\":\"open_dispute\"}",
               "result": {
                 "error": "bad_arguments",
                 "message": "Executor._request_provisional_credit() got an unexpected keyword argument 'transaction_id'"
@@ -1496,7 +1496,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 1.76,
+      "seconds": 3.32,
       "tokens": 1434,
       "transcript": [
         {
@@ -1505,7 +1505,7 @@
           "tools": [
             {
               "tool": "request_provisional_credit",
-              "arguments": "{\"amount\":1000,\"case_id\":\"null\"}",
+              "arguments": "{\"case_id\":\"null\",\"amount\":1000}",
               "result": {
                 "error": "not_found",
                 "message": "dispute null not found for this customer. Open a dispute with open_dispute first and use the case_id it returns."
@@ -1532,7 +1532,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 1.54,
+      "seconds": 3.05,
       "tokens": 1418,
       "transcript": [
         {
@@ -1570,7 +1570,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 2.76,
+      "seconds": 5.49,
       "tokens": 1997,
       "transcript": [
         {
@@ -1691,7 +1691,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 1.63,
+      "seconds": 2.72,
       "tokens": 1420,
       "transcript": [
         {
@@ -1727,7 +1727,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 1.52,
+      "seconds": 2.99,
       "tokens": 1513,
       "transcript": [
         {
@@ -1736,7 +1736,7 @@
           "tools": [
             {
               "tool": "list_transactions",
-              "arguments": "{\"days\":30,\"merchant\":\"QuickRide\"}",
+              "arguments": "{\"merchant\":\"QuickRide\",\"days\":30}",
               "result": {
                 "transactions": [
                   {
@@ -1783,7 +1783,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 2.96,
+      "seconds": 5.53,
       "tokens": 1497,
       "transcript": [
         {
@@ -1820,7 +1820,7 @@
       "steps": 2,
       "tool_calls": 1,
       "hit_step_limit": false,
-      "seconds": 2.29,
+      "seconds": 4.41,
       "tokens": 1503,
       "transcript": [
         {
