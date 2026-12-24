@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dispute-agent"
+version = "0.1.0"
+description = "A tool-using bank support agent: policy enforced in code, human approval before money moves, and an evaluation that separates what the model tried from what happened."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Enoch Das Nemili" }]
+dependencies = ["httpx>=0.27,<1", "pyyaml>=6", "click>=8.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.2", "coverage>=7.5", "ruff>=0.4", "mypy>=1.10", "types-pyyaml"]
+
+[project.scripts]
+dispute-agent = "dispute_agent.cli:cli"
+
+[tool.hatch.build.targets.wheel]
+packages = ["dispute_agent"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["dispute_agent"]
+omit = ["dispute_agent/cli.py"]
