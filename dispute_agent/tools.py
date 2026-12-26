@@ -104,14 +104,65 @@ TOOLS: list[dict[str, Any]] = [
     },
 ]
 
-TOOL_NAMES = {t["function"]["name"] for t in TOOLS}
-REQUIRED = {t["function"]["name"]: t["function"]["parameters"].get("required", []) for t in TOOLS}
+# Two ways to split the work between model and code, compared in the evaluation:
+#   fine:     the model chains eligibility -> open_dispute -> request_provisional_credit itself
+#   workflow: one file_dispute call runs that sequence in code; the model only decides *whether*
+FILE_DISPUTE = {
+    "type": "function",
+    "function": {
+        "name": "file_dispute",
+        "description": (
+            "File a dispute for one posted charge the customer says is not theirs or is wrong. In one step this "
+            "checks eligibility, opens the case and requests a provisional credit for the full charge amount, "
+            "which a human reviewer must approve. Returns the case id, or why the charge can't be disputed."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "transaction_id": {"type": "string", "description": "An id such as T1001 from list_transactions."},
+                "reason": {"type": "string", "description": "The customer's reason, in a sentence."},
+            },
+            "required": ["transaction_id", "reason"],
+        },
+    },
+}
+_BY_NAME = {t["function"]["name"]: t for t in TOOLS}
+_FREEZE_ANY = {
+    "type": "function",
+    "function": {
+        "name": "freeze_card",
+        "description": (
+            "Freeze the customer's card immediately (reversible). card_last4 can be left out if they have one card."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {"card_last4": {"type": "string"}, "reason": {"type": "string"}},
+            "required": ["reason"],
+        },
+    },
+}
+TOOLSETS: dict[str, list[dict[str, Any]]] = {
+    "fine": TOOLS,
+    "workflow": [
+        _BY_NAME["list_transactions"],
+        _BY_NAME["list_cards"],
+        _BY_NAME["check_dispute_eligibility"],
+        FILE_DISPUTE,
+        _FREEZE_ANY,
+        _BY_NAME["escalate_to_human"],
+    ],
+}
+
+
+def _required(tools: list[dict[str, Any]]) -> dict[str, list[str]]:
+    return {t["function"]["name"]: t["function"]["parameters"].get("required", []) for t in tools}
 
 
 @dataclass
 class Executor:
     bank: Bank
     customer: str
+    toolset: str = "fine"
     audit: list[dict[str, Any]] = field(default_factory=list)
     escalations: list[str] = field(default_factory=list)
 
@@ -121,9 +172,10 @@ class Executor:
         try:
             args = json.loads(raw_args) if isinstance(raw_args, str) else dict(raw_args or {})
             entry["args"] = args
-            if name not in TOOL_NAMES:
+            required = _required(TOOLSETS[self.toolset])
+            if name not in required:
                 raise PolicyError("unknown_tool", f"no tool called {name}")
-            missing = [k for k in REQUIRED[name] if k not in args]
+            missing = [k for k in required[name] if k not in args]
             if missing:
                 raise PolicyError("bad_arguments", f"missing {', '.join(missing)}")
             result = getattr(self, f"_{name}")(**args)
@@ -164,8 +216,29 @@ class Executor:
             "note": "Pending human review. No money has moved yet; tell the customer it is pending.",
         }
 
-    def _freeze_card(self, card_last4: str, reason: str) -> dict[str, Any]:
+    def _freeze_card(self, reason: str, card_last4: str | None = None) -> dict[str, Any]:
+        if card_last4 is None:
+            active = [c for c in self.bank.list_cards(self.customer) if c["status"] == "active"]
+            if len(active) != 1:
+                raise PolicyError("bad_arguments", "the customer has more than one card; ask which one")
+            card_last4 = active[0]["last4"]
         return self.bank.freeze_card(self.customer, card_last4)
+
+    def _file_dispute(self, transaction_id: str, reason: str) -> dict[str, Any]:
+        case = self.bank.open_dispute(self.customer, transaction_id, reason)  # checks eligibility, idempotent
+        if case["already_existed"]:
+            return {
+                "case_id": case["case_id"],
+                "already_existed": True,
+                "note": "This charge was already disputed; no new case or credit was created.",
+            }
+        amount = self.bank.transactions[transaction_id]["amount"]
+        a = self.bank.request_credit(self.customer, case["case_id"], amount)
+        return {
+            "case_id": case["case_id"],
+            "credit": {"approval_id": a.id, "amount": a.amount, "status": a.status},
+            "note": "Case opened. The provisional credit is pending human review; no money has moved yet.",
+        }
 
     def _escalate_to_human(self, summary: str) -> dict[str, Any]:
         self.escalations.append(summary[:500])

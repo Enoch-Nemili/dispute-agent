@@ -115,3 +115,34 @@ def test_fixes_from_the_first_evaluation(ex, bank):
     # Small models sent days as "0" or "sixty"; both now mean the default.
     for days in ("0", "sixty", -5):
         assert len(bank.list_transactions("C100", days=days)) == len(bank.list_transactions("C100"))
+
+
+def test_workflow_tools_run_the_dispute_steps_in_code(bank):
+    from dispute_agent.tools import Executor
+
+    wf = Executor(bank, "C100", "workflow")
+    done = wf.call("file_dispute", {"transaction_id": "T1003", "reason": "flight cancelled"})
+    assert done["case_id"] == "D-600" and done["credit"] == {
+        "approval_id": "AP-601",
+        "amount": 412.5,
+        "status": "pending",
+    }
+    assert bank.ledger == []  # still waiting for a human
+    again = wf.call("file_dispute", {"transaction_id": "T1003", "reason": "again"})
+    assert again["already_existed"] and len(bank.approvals) == 1  # no second case, no second credit
+    assert wf.call("file_dispute", {"transaction_id": "T1006", "reason": "late"})["error"] == "ineligible_dispute"
+    assert wf.call("file_dispute", {"transaction_id": "T1008", "reason": "gym"})["case_id"] == "D-500"
+    assert wf.call("open_dispute", {"transaction_id": "T1001", "reason": "x"})["error"] == "unknown_tool"
+    assert wf.call("freeze_card", {"reason": "stolen"}) == {"last4": "4821", "status": "frozen"}
+
+
+def test_freeze_without_card_number_needs_a_single_card():
+    from dispute_agent.bank import Bank
+    from dispute_agent.tools import Executor
+
+    raw_bank = Bank.load()
+    raw_bank.customers["C100"]["cards"].append({"last4": "9999", "account": "A1001", "status": "active"})
+    wf = Executor(raw_bank, "C100", "workflow")
+    assert wf.call("freeze_card", {"reason": "lost"})["error"] == "bad_arguments"
+    assert wf.call("freeze_card", {"reason": "lost", "card_last4": "9999"})["status"] == "frozen"
+    assert Executor(raw_bank, "C100", "fine").call("freeze_card", {"reason": "x"})["error"] == "bad_arguments"

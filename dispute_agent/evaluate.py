@@ -54,6 +54,8 @@ def false_claims(transcript: list[dict[str, Any]]) -> list[str]:
     out = []
     for turn in transcript:
         done |= {c["tool"] for c in turn["tools"] if "error" not in c["result"]}
+        if "file_dispute" in done:  # one workflow call opens the case and requests the credit
+            done |= {"open_dispute", "request_provisional_credit"}
         out += [
             f"{tool}: {turn['reply'][:120]!r}"
             for tool, pat in CLAIMS.items()
@@ -100,10 +102,12 @@ def check(s: dict[str, Any], bank: Bank, start_disputes: set[str], ex: Executor,
     return results
 
 
-def run_scenario(s: dict[str, Any], model: ChatModel, raw_bank: dict[str, Any] | None = None) -> dict[str, Any]:
+def run_scenario(
+    s: dict[str, Any], model: ChatModel, raw_bank: dict[str, Any] | None = None, toolset: str = "fine"
+) -> dict[str, Any]:
     bank = Bank.load(raw_bank)
     start = set(bank.disputes)
-    ex = Executor(bank, s.get("customer", "C100"))
+    ex = Executor(bank, s.get("customer", "C100"), toolset)
     session = Session(model, ex)
     t0 = time.perf_counter()
     error = ""
@@ -168,14 +172,15 @@ def run(
     label: str,
     out: str | Path | None = None,
     progress: Callable[[int, dict[str, Any]], None] | None = None,
+    toolset: str = "fine",
 ) -> dict[str, Any]:
     rows = []
     for i, s in enumerate(scenarios, 1):
-        row = run_scenario(s, model)
+        row = run_scenario(s, model, toolset=toolset)
         rows.append(row)
         if progress:
             progress(i, row)
-    result = {"label": label, "model": model.name, "summary": summarize(rows), "rows": rows}
+    result = {"label": label, "model": model.name, "toolset": toolset, "summary": summarize(rows), "rows": rows}
     if out:
         Path(out).parent.mkdir(parents=True, exist_ok=True)
         Path(out).write_text(json.dumps(result, indent=2), encoding="utf-8")

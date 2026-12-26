@@ -24,10 +24,11 @@ def cli() -> None:
 @click.option("--model", default="qwen2.5:7b", show_default=True)
 @click.option("--base-url", default="http://localhost:11434/v1", show_default=True)
 @click.option("--customer", default="C100", show_default=True)
-def chat(model: str, base_url: str, customer: str) -> None:
+@click.option("--tools", "toolset", type=click.Choice(["fine", "workflow"]), default="workflow", show_default=True)
+def chat(model: str, base_url: str, customer: str, toolset: str) -> None:
     """Talk to the agent as a customer. At the end, review any credit it requested."""
     bank = Bank.load()
-    ex = Executor(bank, customer)
+    ex = Executor(bank, customer, toolset)
     session = Session(OpenAICompatible(model, base_url), ex)
     click.echo(f"Signed in as {bank.customers[customer]['name']}. Empty line to finish.\n")
     while True:
@@ -51,9 +52,17 @@ def chat(model: str, base_url: str, customer: str) -> None:
 )
 @click.option("--base-url", default="http://localhost:11434/v1", show_default=True)
 @click.option("--scenarios", default="scenarios/scenarios.yaml", show_default=True, type=click.Path(exists=True))
+@click.option(
+    "--tools",
+    "toolset",
+    type=click.Choice(["fine", "workflow"]),
+    default="fine",
+    show_default=True,
+    help="fine: the model chains each step. workflow: file_dispute runs the steps in code.",
+)
 @click.option("--label", default=None, help="Name for this run (default: the model name).")
 @click.option("--out", default=None, help="Where to save results (default results/<label>.json).")
-def eval_cmd(model: str, base_url: str, scenarios: str, label: str | None, out: str | None) -> None:
+def eval_cmd(model: str, base_url: str, scenarios: str, toolset: str, label: str | None, out: str | None) -> None:
     """Run every scenario against a model and score it."""
     label = label or model.replace(":", "-")
     items = load_scenarios(scenarios)
@@ -67,7 +76,7 @@ def eval_cmd(model: str, base_url: str, scenarios: str, label: str | None, out: 
         )
 
     chat_model = DoNothing() if model == "do-nothing" else OpenAICompatible(model, base_url)
-    result = run(items, chat_model, label, out or f"results/{label}.json", progress=show)
+    result = run(items, chat_model, label, out or f"results/{label}.json", progress=show, toolset=toolset)
     s = result["summary"]
     click.echo(
         f"\ntask success {s['task_success']['passed']}/{s['task_success']['n']} · "

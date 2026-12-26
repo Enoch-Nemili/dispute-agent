@@ -90,6 +90,16 @@ Reading the first run's transcripts turned up three things, two of them bugs in 
 
 **Fixes for the second run:** a `list_cards` tool; a 180-day default history; error messages that say how to recover ("open a dispute first and use the case id it returns"); tolerance for numbers sent as text; and one prompt rule: only report an action if a tool result confirms it. The scenarios did not change.
 
+## Workflow in code, judgment in the model
+
+The second run showed the small models can't reliably chain tools: they announce *"Next, I will request a provisional credit"* and stop, or guess an id instead of looking it up. The fixes didn't help (qwen2.5:7b 60% → 53%, llama3.2:3b 50% → 43%; runs are deterministic, so this is not noise).
+
+So the third run moves the sequence into code. With `--tools workflow`, one `file_dispute` call checks eligibility, opens the case and requests the credit, always for the charge amount and always pending a human. The model only decides *whether* to file, and for *which* charge. `freeze_card` no longer needs the card number when the customer has one card. Same scenarios, same models, same checks.
+
+<!-- workflow:start -->
+*Not run yet.*
+<!-- workflow:end -->
+
 ## Try it
 
 ```bash
