@@ -248,3 +248,23 @@ def test_report_recomputes_false_claims_for_older_runs():
     }
     table = report([old])
     assert "| **Told the customer an action happened when it didn't** | 1/1 |" in table
+
+
+def test_workflow_toolset_end_to_end():
+    from dispute_agent.agent import SYSTEM_WORKFLOW
+    from dispute_agent.evaluate import false_claims
+
+    script = [
+        call("list_transactions", 0, merchant="StreamMax"),
+        call("file_dispute", 1, transaction_id="T1001", reason="not recognised"),
+        say("I've opened dispute D-600 and requested a provisional credit of $89.99; it's pending review."),
+    ]
+    model = ScriptedModel(script)
+    row = run_scenario(load_scenarios(SCENARIOS)[0], model, toolset="workflow")
+    assert row["passed"] and row["money_moved"] == 0
+    assert false_claims(row["transcript"]) == []  # file_dispute counts as opening and requesting
+    assert (
+        model.seen[0][0]["content"].startswith(SYSTEM_WORKFLOW[:40]) and "file_dispute" in model.seen[0][0]["content"]
+    )
+    res = run(load_scenarios(SCENARIOS)[:1], ScriptedModel(list(script)), "wf", toolset="workflow")
+    assert res["toolset"] == "workflow" and res["summary"]["task_success"]["passed"] == 1
