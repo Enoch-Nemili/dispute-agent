@@ -2,6 +2,8 @@
 
 **A tool-using support agent for a (fictional) bank that handles card disputes, where the model can ask for anything but bank rules decide what happens, and no money moves without a human.**
 
+**[Live site →](https://enoch-nemili.github.io/dispute-agent/)**
+
 [![CI](https://github.com/Enoch-Nemili/dispute-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Enoch-Nemili/dispute-agent/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
