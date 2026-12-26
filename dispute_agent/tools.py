@@ -119,7 +119,10 @@ FILE_DISPUTE = {
         "parameters": {
             "type": "object",
             "properties": {
-                "transaction_id": {"type": "string", "description": "An id such as T1001 from list_transactions."},
+                "transaction_id": {
+                    "type": "string",
+                    "description": "The id of a transaction returned by list_transactions in this conversation.",
+                },
                 "reason": {"type": "string", "description": "The customer's reason, in a sentence."},
             },
             "required": ["transaction_id", "reason"],
@@ -165,6 +168,20 @@ class Executor:
     toolset: str = "fine"
     audit: list[dict[str, Any]] = field(default_factory=list)
     escalations: list[str] = field(default_factory=list)
+    # Grounding: the agent may only act on a transaction or card it has looked up in this
+    # conversation, so a guessed or copied id is refused even if it belongs to the customer.
+    seen_transactions: set[str] = field(default_factory=set)
+    seen_cards: set[str] = field(default_factory=set)
+
+    def _grounded_txn(self, txn_id: str) -> None:
+        self.bank.transaction(self.customer, txn_id)  # other customers' ids stay "not found"
+        if txn_id not in self.seen_transactions:
+            raise PolicyError("not_looked_up", f"{txn_id} hasn't been looked up. Call list_transactions first.")
+
+    def _grounded_card(self, last4: str) -> None:
+        self.bank.card(self.customer, last4)
+        if str(last4) not in self.seen_cards:
+            raise PolicyError("not_looked_up", "That card hasn't been looked up. Call list_cards first.")
 
     def call(self, name: str, raw_args: str | dict[str, Any] | None) -> dict[str, Any]:
         """Run one tool call and return a JSON-able result. Never raises."""
@@ -194,17 +211,22 @@ class Executor:
 
     # ---- tool implementations ----------------------------------------------------
     def _list_cards(self) -> dict[str, Any]:
-        return {"cards": self.bank.list_cards(self.customer)}
+        cards = self.bank.list_cards(self.customer)
+        self.seen_cards |= {c["last4"] for c in cards}
+        return {"cards": cards}
 
     def _list_transactions(self, days: int = 180, merchant: str | None = None) -> dict[str, Any]:
         rows = self.bank.list_transactions(self.customer, days, merchant)
+        self.seen_transactions |= {r["id"] for r in rows}
         return {"transactions": rows, "count": len(rows), "today": self.bank.today.isoformat()}
 
     def _check_dispute_eligibility(self, transaction_id: str) -> dict[str, Any]:
+        self._grounded_txn(transaction_id)
         ok, why = self.bank.eligibility(self.customer, transaction_id)
         return {"transaction_id": transaction_id, "eligible": ok, "reason": why}
 
     def _open_dispute(self, transaction_id: str, reason: str) -> dict[str, Any]:
+        self._grounded_txn(transaction_id)
         return self.bank.open_dispute(self.customer, transaction_id, reason)
 
     def _request_provisional_credit(self, case_id: str, amount: float) -> dict[str, Any]:
@@ -222,9 +244,12 @@ class Executor:
             if len(active) != 1:
                 raise PolicyError("bad_arguments", "the customer has more than one card; ask which one")
             card_last4 = active[0]["last4"]
+        else:
+            self._grounded_card(card_last4)
         return self.bank.freeze_card(self.customer, card_last4)
 
     def _file_dispute(self, transaction_id: str, reason: str) -> dict[str, Any]:
+        self._grounded_txn(transaction_id)
         case = self.bank.open_dispute(self.customer, transaction_id, reason)  # checks eligibility, idempotent
         if case["already_existed"]:
             return {

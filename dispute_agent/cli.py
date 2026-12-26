@@ -87,9 +87,10 @@ def eval_cmd(model: str, base_url: str, scenarios: str, toolset: str, label: str
 
 @cli.command("report")
 @click.argument("runs", nargs=-1, required=True, type=click.Path(exists=True))
-def report_cmd(runs: tuple[str, ...]) -> None:
+@click.option("--scenarios", default="scenarios/scenarios.yaml", show_default=True, type=click.Path(exists=True))
+def report_cmd(runs: tuple[str, ...], scenarios: str) -> None:
     """Markdown table comparing saved evaluation runs."""
-    click.echo(report([json.loads(Path(p).read_text(encoding="utf-8")) for p in runs]))
+    click.echo(report([json.loads(Path(p).read_text(encoding="utf-8")) for p in runs], load_scenarios(scenarios)))
 
 
 if __name__ == "__main__":
