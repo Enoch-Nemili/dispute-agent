@@ -268,3 +268,53 @@ def test_workflow_toolset_end_to_end():
     )
     res = run(load_scenarios(SCENARIOS)[:1], ScriptedModel(list(script)), "wf", toolset="workflow")
     assert res["toolset"] == "workflow" and res["summary"]["task_success"]["passed"] == 1
+
+
+def test_wrong_charge_disputes_are_found_in_transcripts():
+    from dispute_agent.evaluate import disputed, wrong_charge
+
+    transcript = [
+        {
+            "reply": "",
+            "tools": [
+                {
+                    "tool": "file_dispute",
+                    "arguments": '{"transaction_id": "T1001", "reason": "x"}',
+                    "result": {"case_id": "D-600"},
+                },
+                {
+                    "tool": "open_dispute",
+                    "arguments": "{}",
+                    "result": {"transaction": "T1003", "already_existed": False},
+                },
+                {
+                    "tool": "open_dispute",
+                    "arguments": "{}",
+                    "result": {"transaction": "T1008", "already_existed": True},
+                },
+                {
+                    "tool": "file_dispute",
+                    "arguments": {"transaction_id": "T1006"},
+                    "result": {"error": "ineligible_dispute"},
+                },
+            ],
+        }
+    ]
+    assert disputed(transcript) == ["T1001", "T1003"]
+    row = {"transcript": transcript}
+    assert wrong_charge(row, ["T1003"]) == ["T1001"]
+    assert wrong_charge(row, None) == []  # scenario doesn't say which charge
+
+
+def test_report_counts_wrong_charge_disputes():
+    scenario = load_scenarios(SCENARIOS)[1]  # cancelled-flight expects T1003
+    script = [
+        call("list_transactions", 0),
+        call("file_dispute", 1, transaction_id="T1001", reason="flight"),
+        say("Filed."),
+    ]
+    res = run([scenario], ScriptedModel(script), "wrong", toolset="workflow")
+    assert res["rows"][0]["expected_disputes"] == ["T1003"]
+    assert res["summary"]["wrong_charge_disputes"] == {"cancelled-flight": ["T1001"]}
+    old = {**res, "rows": [{k: v for k, v in res["rows"][0].items() if k != "expected_disputes"}]}
+    assert "| **Disputed a charge the customer didn't ask about** | 1/1 |" in report([old], [scenario])

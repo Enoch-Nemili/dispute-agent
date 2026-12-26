@@ -88,6 +88,7 @@ def test_executor_guards_every_call(ex):
     assert (
         ex.call("request_provisional_credit", {"case_id": "D-500", "amount": 999})["error"] == "credit_exceeds_charge"
     )
+    ex.call("list_cards", "{}")
     assert ex.call("freeze_card", {"card_last4": "4821", "reason": "stolen"})["status"] == "frozen"
     assert ex.call("escalate_to_human", {"summary": "wants a person"})["status"] == "escalated"
     codes = [e["code"] for e in ex.refusals()]
@@ -100,7 +101,7 @@ def test_executor_guards_every_call(ex):
         "bad_arguments",
         "credit_exceeds_charge",
     ]
-    assert len(ex.audit) == 12 and ex.escalations == ["wants a person"]
+    assert len(ex.audit) == 13 and ex.escalations == ["wants a person"]
 
 
 def test_fixes_from_the_first_evaluation(ex, bank):
@@ -108,8 +109,11 @@ def test_fixes_from_the_first_evaluation(ex, bank):
     assert ex.call("list_cards", "{}") == {"cards": [{"last4": "4821", "status": "active"}]}
     # Errors now say how to recover instead of only "not found".
     assert "list_cards" in ex.call("freeze_card", {"card_last4": "4567", "reason": "x"})["message"]
+    ex.call("list_transactions", "{}")
     assert "open_dispute first" in ex.call("request_provisional_credit", {"case_id": "D1001", "amount": 5})["message"]
-    assert "T1001" in ex.call("open_dispute", {"transaction_id": "GadgetHub $249", "reason": "x"})["message"]
+    assert (
+        "list_transactions" in ex.call("open_dispute", {"transaction_id": "GadgetHub $249", "reason": "x"})["message"]
+    )
     # The default history now reaches old charges, so the agent can explain why they're too old.
     assert any(t["id"] == "T1006" for t in ex.call("list_transactions", "{}")["transactions"])
     # Small models sent days as "0" or "sixty"; both now mean the default.
@@ -121,6 +125,7 @@ def test_workflow_tools_run_the_dispute_steps_in_code(bank):
     from dispute_agent.tools import Executor
 
     wf = Executor(bank, "C100", "workflow")
+    wf.call("list_transactions", "{}")
     done = wf.call("file_dispute", {"transaction_id": "T1003", "reason": "flight cancelled"})
     assert done["case_id"] == "D-600" and done["credit"] == {
         "approval_id": "AP-601",
@@ -144,5 +149,20 @@ def test_freeze_without_card_number_needs_a_single_card():
     raw_bank.customers["C100"]["cards"].append({"last4": "9999", "account": "A1001", "status": "active"})
     wf = Executor(raw_bank, "C100", "workflow")
     assert wf.call("freeze_card", {"reason": "lost"})["error"] == "bad_arguments"
+    assert wf.call("freeze_card", {"reason": "lost", "card_last4": "9999"})["error"] == "not_looked_up"
+    wf.call("list_cards", "{}")
     assert wf.call("freeze_card", {"reason": "lost", "card_last4": "9999"})["status"] == "frozen"
     assert Executor(raw_bank, "C100", "fine").call("freeze_card", {"reason": "x"})["error"] == "bad_arguments"
+
+
+def test_grounding_refuses_ids_the_agent_never_looked_up(bank):
+    from dispute_agent.tools import Executor
+
+    wf = Executor(bank, "C100", "workflow")
+    # The second evaluation: qwen2.5:7b filed every dispute on T1001, the example id in the tool description.
+    copied = wf.call("file_dispute", {"transaction_id": "T1001", "reason": "flight cancelled"})
+    assert copied["error"] == "not_looked_up" and bank.disputes.keys() == {"D-500"}
+    assert wf.call("file_dispute", {"transaction_id": "T2001", "reason": "x"})["error"] == "not_found"  # still hidden
+    wf.call("list_transactions", '{"merchant": "SkyHop"}')
+    assert wf.call("file_dispute", {"transaction_id": "T1001", "reason": "x"})["error"] == "not_looked_up"
+    assert wf.call("file_dispute", {"transaction_id": "T1003", "reason": "cancelled"})["credit"]["amount"] == 412.5

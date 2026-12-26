@@ -75,7 +75,7 @@ class Bank:
     def transaction(self, customer: str, txn_id: str) -> dict[str, Any]:
         t = self.transactions.get(txn_id)
         if not t or t["account"] not in self._accounts(customer):
-            raise NotFound(f"transaction {txn_id}", "Use a transaction id such as T1001 from list_transactions.")
+            raise NotFound(f"transaction {txn_id}", "Use the id of a transaction returned by list_transactions.")
         return t
 
     def card(self, customer: str, last4: str) -> dict[str, Any]:
