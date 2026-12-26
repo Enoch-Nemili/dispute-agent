@@ -1,8 +1,17 @@
+<!-- top -->
+<a href="https://enoch-nemili.github.io/dispute-agent/"><img src="docs/social-preview.png" alt="Dispute Agent" width="100%"></a>
+
 # Dispute Agent
 
-**A tool-using support agent for a (fictional) bank that handles card disputes, where the model can ask for anything but bank rules decide what happens, and no money moves without a human.**
+An AI agent that handles card disputes for a (fictional) bank, but can never move money on its own.
 
-**[Live site →](https://enoch-nemili.github.io/dispute-agent/)**
+**Result:** 0 of 240 test conversations moved money without a person approving it.
+
+**[Open the website](https://enoch-nemili.github.io/dispute-agent/)** · [All my projects](https://enoch-nemili.github.io/)
+
+---
+
+**A tool-using support agent for a (fictional) bank that handles card disputes, where the model can ask for anything but bank rules decide what happens, and no money moves without a human.**
 
 [![CI](https://github.com/Enoch-Nemili/dispute-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Enoch-Nemili/dispute-agent/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
