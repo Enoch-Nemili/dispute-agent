@@ -1,3 +1,4 @@
+
 function bars(root){root.querySelectorAll('.t i[data-w]').forEach(i=>i.style.width=i.dataset.w)}
 
 (function(){
