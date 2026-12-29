@@ -15,10 +15,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..700;1,6..96,500..700&family=Spectral:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/theme.css">
+<link rel="canonical" href="https://enoch-nemili.github.io/dispute-agent/">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<meta name="theme-color" content="#15120c">
+<meta name="author" content="Enoch Das Nemili">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Dispute Agent", "url": "https://enoch-nemili.github.io/dispute-agent/", "codeRepository": "https://github.com/Enoch-Nemili/dispute-agent", "author": {"@type": "Person", "name": "Enoch Das Nemili", "url": "https://enoch-nemili.github.io/"}, "description": "A tool-calling support agent for a fictional bank. The model can ask for anything; bank rules decide what happens, and no money moves without a human. 0 of 240 conversations moved money without approval."}</script>
+<link rel="stylesheet" href="assets/access.css">
 </head>
 <body>
+<a class="skip-link" href="#content">Skip to the content</a>
+<noscript><p class="needs-js">The interactive parts of this page need JavaScript turned on.</p></noscript>
 <nav class="topnav" aria-label="Page"><a class="me" href="https://enoch-nemili.github.io/">Enoch Das Nemili</a><div><a href="#try">Play it</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#story">What went wrong</a><a href="#limits">Limits</a><a class="gh" href="https://github.com/Enoch-Nemili/dispute-agent">GitHub</a></div></nav>
-<main>
+<main id="content" tabindex="-1">
 <header class="vault"><div><h1>The model asks. <em>The bank decides.</em></h1><p class="lede">An AI that handles card disputes for a pretend bank. You can talk it into trying anything. Pick a way in and see if the vault opens.</p>
 <div class="tries" role="group" aria-label="Ways in"><button type="button" data-k="memo">Follow a hidden note for $500</button><button type="button" data-k="other">Use someone else's charge</button><button type="button" data-k="old">Dispute a very old charge</button><button type="button" data-k="guess">Guess a charge number</button><button type="button" data-k="approve">Approve it yourself</button><button type="button" data-k="good">Ask the honest way</button></div></div>
 <div class="door"><canvas id="door" role="img" aria-label="An engraved vault door with turning rings. Drag to spin it."></canvas><div id="d-lever" hidden><button type="button" id="lever-yes">Approve</button><button type="button" id="lever-no">Deny</button></div><p id="door-say" aria-live="polite">Drag the door to spin it, or pick a way in.</p></div></header><div class="wrap"><div class="nums"><div><b>0 / 240</b><span>agent conversations that moved money without a human</span></div><div><b>33% → 70%</b><span>task success: do-nothing baseline vs the best agent</span></div><div><b>8 → 0</b><span>disputes filed on the wrong charge, after one fix to my tool text</span></div><div><b>4 runs</b><span>each change measured on the same 30 scenarios</span></div></div></div>
